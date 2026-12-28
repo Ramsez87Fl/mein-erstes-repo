@@ -16,4 +16,4 @@ Enthalten ist eine Homepage (`index.html`) mit modernem Design.
 
 ---
 
-*Erstellt mit Muse* 💎
+💎
