@@ -1,22 +1,17 @@
-# 👋 Hallo, ich bin Finn!
+# 👋 Willkommen!
 
-Willkommen in meinem ersten Repository.
-
-## Über mich
-
-- 📍 Ich komme aus **Flensburg**
-- 👨‍🍳 Ich arbeite als **Koch** und interessiere mich für Küche und gutes Essen
-- 🇩🇰 Ich spreche Deutsch und Dänisch
+Das ist ein erstes Repository auf GitHub.
 
 ## Was ist das hier?
 
-Das ist mein erstes Repository auf GitHub – angelegt am 28. Dezember 2026.
-Hier sammle ich meine Projekte und lerne, wie GitHub funktioniert.
+Hier entstehen kleine Projekte und Ideen.
+Enthalten ist eine Homepage (`index.html`) mit modernem Design.
 
-## Meine Ziele
+## Ziele
 
-- [ ] GitHub kennenlernen
-- [ ] Erste Dateien hochladen
+- [x] GitHub kennenlernen
+- [x] Erste Dateien hochladen
+- [x] Homepage erstellen
 - [ ] Ein eigenes Projekt starten
 
 ---
