@@ -7,22 +7,80 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); color:#fff; display:flex; align-items:center; justify-content:center; padding:24px; }
-  .card { max-width:640px; width:100%; background:rgba(255,255,255,.08); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.18); border-radius:24px; padding:48px 40px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35); }
-  .diamond { font-size:56px; margin-bottom:16px; }
-  h1 { font-size:40px; margin-bottom:12px; letter-spacing:.5px; }
-  p { font-size:18px; line-height:1.6; color:rgba(255,255,255,.85); margin-bottom:28px; }
-  .btn { display:inline-block; padding:14px 32px; border-radius:999px; background:linear-gradient(135deg,#00c6ff,#0072ff); color:#fff; text-decoration:none; font-weight:600; transition:transform .2s, box-shadow .2s; }
-  .btn:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,114,255,.45); }
-  footer { margin-top:36px; font-size:14px; color:rgba(255,255,255,.55); }
+  .card { max-width:440px; width:100%; background:rgba(255,255,255,.08); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.18); border-radius:24px; padding:44px 36px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  .diamond { font-size:52px; margin-bottom:14px; }
+  h1 { font-size:34px; margin-bottom:10px; }
+  p { font-size:16px; line-height:1.6; color:rgba(255,255,255,.85); margin-bottom:22px; }
+  input { width:100%; padding:14px 16px; margin-bottom:12px; border-radius:12px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); color:#fff; font-size:16px; }
+  input::placeholder { color:rgba(255,255,255,.55); }
+  .btn { display:inline-block; width:100%; padding:14px; border:0; border-radius:999px; background:linear-gradient(135deg,#00c6ff,#0072ff); color:#fff; font-weight:600; font-size:16px; cursor:pointer; transition:transform .2s; }
+  .btn:hover { transform:translateY(-2px); }
+  .link { background:none; border:0; color:#7fd4ff; cursor:pointer; font-size:15px; margin-top:16px; }
+  .error { background:rgba(255,80,80,.2); border:1px solid rgba(255,80,80,.5); padding:12px; border-radius:12px; margin-bottom:16px; display:none; }
+  footer { margin-top:30px; font-size:13px; color:rgba(255,255,255,.5); }
+  .hidden { display:none; }
 </style>
 </head>
 <body>
   <main class="card">
     <div class="diamond">💎</div>
-    <h1>Willkommen</h1>
-    <p>Das ist eine kleine Homepage. Hier entstehen neue Projekte und Ideen.</p>
-    <a class="btn" href="https://github.com/Ramsez87Fl/mein-erstes-repo">Zum Repository</a>
+
+    <section id="loginView">
+      <h1>Willkommen</h1>
+      <p>Melde dich an, um in den geschützten Bereich zu kommen.</p>
+      <div class="error" id="error"></div>
+      <input id="username" placeholder="Benutzername" autocomplete="username">
+      <input id="password" type="password" placeholder="Passwort" autocomplete="current-password">
+      <button class="btn" id="mainBtn">Einloggen</button>
+      <br><button class="link" id="toggleBtn">Noch kein Konto? Registrieren</button>
+    </section>
+
+    <section id="dashView" class="hidden">
+      <h1 id="hello">Hallo!</h1>
+      <p>Du bist erfolgreich eingeloggt. Das ist dein geschützter Bereich.</p>
+      <button class="btn" id="logoutBtn">Ausloggen</button>
+    </section>
+
     <footer>Erstellt am 28. Dezember 2026</footer>
   </main>
+<script>
+let mode = 'login';
+const $ = id => document.getElementById(id);
+async function hash(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function showError(msg) { $('error').textContent = msg; $('error').style.display = msg ? 'block' : 'none'; }
+function showDash(user) {
+  $('loginView').classList.add('hidden');
+  $('dashView').classList.remove('hidden');
+  $('hello').textContent = 'Hallo, ' + user + '!';
+}
+$('toggleBtn').onclick = () => {
+  mode = mode === 'login' ? 'register' : 'login';
+  $('mainBtn').textContent = mode === 'login' ? 'Einloggen' : 'Konto erstellen';
+  $('toggleBtn').textContent = mode === 'login' ? 'Noch kein Konto? Registrieren' : 'Schon ein Konto? Einloggen';
+  showError('');
+};
+$('mainBtn').onclick = async () => {
+  const user = $('username').value.trim();
+  const pass = $('password').value;
+  if (user.length < 3) return showError('Benutzername: mindestens 3 Zeichen.');
+  if (pass.length < 8) return showError('Passwort: mindestens 8 Zeichen.');
+  const users = JSON.parse(localStorage.getItem('users') || '{}');
+  if (mode === 'register') {
+    if (users[user]) return showError('Dieser Benutzername ist schon vergeben.');
+    users[user] = await hash(pass);
+    localStorage.setItem('users', JSON.stringify(users));
+  } else {
+    if (!users[user] || users[user] !== await hash(pass)) return showError('Benutzername oder Passwort falsch.');
+  }
+  sessionStorage.setItem('user', user);
+  showDash(user);
+};
+$('logoutBtn').onclick = () => { sessionStorage.removeItem('user'); location.reload(); };
+const current = sessionStorage.getItem('user');
+if (current) showDash(current);
+</script>
 </body>
 </html>
